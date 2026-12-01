@@ -5,6 +5,8 @@ ejs compile client.
 
 ## install
 
+Requires Node.js 22 or later.
+
 ### from npm
 
 ```
