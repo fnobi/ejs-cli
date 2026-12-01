@@ -2,7 +2,6 @@
   "name": "ejs-cli",
   "description": "ejs compile client.",
   "version": "2.2.3",
-  "main": "index.js",
   "repository": {
     "type": "git",
     "url": "git://github.com/fnobi/ejs-cli.git"
@@ -10,17 +9,19 @@
   "bin": {
     "ejs-cli": "bin/ejs-cli"
   },
+  "files": [
+    "bin",
+    "lib"
+  ],
   "author": "Fujisawa Shin",
   "license": "BSD",
   "dependencies": {
-    "async": "^3.2.2",
-    "chalk": "^4.1.2",
-    "ejs": "^3.1.6",
-    "glob": "^13.0.6",
-    "mkdirp": "^1.0.4",
-    "yargs": "^17.2.1"
+    "chalk": "^6.0.1",
+    "ejs": "^7.0.2",
+    "glob": "^15.0.0",
+    "yargs": "^18.2.0"
   },
-  "overrides": {
-    "brace-expansion": "2.1.2"
+  "engines": {
+    "node": ">=22"
   }
 }
