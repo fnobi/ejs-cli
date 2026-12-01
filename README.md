@@ -59,3 +59,14 @@ ejs-cli --base-dir src/ "**/*.ejs" --exclude "partials/" --out dest/
 ```bash
 cat example.ejs | ejs-cli example.ejs > example.html
 ```
+
+## release
+
+Publishing to npm is automated by GitHub Actions (`.github/workflows/publish.yml`) using npm Trusted Publishing.
+
+```bash
+npm version <patch|minor|major>   # bumps package.json and creates a vX.Y.Z tag
+git push origin master --follow-tags
+```
+
+Pushing a `v*` tag runs the workflow, which checks that the tag matches `package.json`, runs a smoke test and runs `npm publish --provenance`.
