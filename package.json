@@ -13,6 +13,9 @@
     "bin",
     "lib"
   ],
+  "scripts": {
+    "test": "node --test"
+  },
   "author": "Fujisawa Shin",
   "license": "BSD",
   "dependencies": {
