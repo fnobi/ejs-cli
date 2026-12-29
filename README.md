@@ -28,6 +28,7 @@ Options:
   -b, --base-dir  base directory that -f is relative to.        [string]  [default: "./"]
   -e, --exclude   file/directory names to exclude               [string] [space separated if more than one]
   -o, --out       file to write compiled.                       [string]
+  --skip-unchanged  skip writing identical output files.        [boolean] [default: false]
   -O, --options   option variables (file path or JSON string).  [string]
 ```
 
@@ -36,6 +37,11 @@ Options:
 ```bash
 ejs-cli "*.ejs" --out dest/ --options options.json
 # renders the *.ejs files in the current working directory and outputs compiled files to dest/
+```
+
+```bash
+ejs-cli "*.ejs" --out dest/ --skip-unchanged
+# preserves modification times when the rendered bytes match the existing files
 ```
 
 ```bash
