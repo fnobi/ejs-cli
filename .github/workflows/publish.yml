@@ -1,45 +1,72 @@
 name: Publish to npm
 
+# Merging a version bump into master publishes it.
+# If the vX.Y.Z tag for package.json's version already exists, nothing is published.
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - master
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # creates the vX.Y.Z tag
   id-token: write # required for npm Trusted Publishing (OIDC)
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check whether this version is already released
+        id: version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "$VERSION is already tagged; skipping publish."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v7
+        if: steps.version.outputs.release == 'true'
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
 
       # Trusted Publishing requires npm >= 11.5.1
-      - run: npm install -g npm@latest
+      - if: steps.version.outputs.release == 'true'
+        run: npm install -g npm@latest
 
-      - name: Check tag matches package.json version
-        run: |
-          PKG_VERSION="v$(node -p "require('./package.json').version")"
-          if [ "$PKG_VERSION" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
-            exit 1
-          fi
+      - if: steps.version.outputs.release == 'true'
+        run: npm ci
 
-      - run: npm ci
-
-      - run: npm test
+      - if: steps.version.outputs.release == 'true'
+        run: npm test
 
       - name: Smoke test
+        if: steps.version.outputs.release == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/smoke"
           echo 'Hello <%= name %>' > "$RUNNER_TEMP/smoke/a.ejs"
           node bin/ejs-cli -b "$RUNNER_TEMP/smoke/" "*.ejs" -O '{"name":"CI"}' | grep -q 'Hello CI'
           echo 'x <%= 1 + 1 %>' | node bin/ejs-cli | grep -q 'x 2'
 
-      - run: npm publish --provenance --access public
+      - name: Tag
+        if: steps.version.outputs.release == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "${{ steps.version.outputs.tag }}"
+          git push origin "${{ steps.version.outputs.tag }}"
+
+      - if: steps.version.outputs.release == 'true'
+        run: npm publish --provenance --access public
