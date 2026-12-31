@@ -70,9 +70,7 @@ cat example.ejs | ejs-cli example.ejs > example.html
 
 Publishing to npm is automated by GitHub Actions (`.github/workflows/publish.yml`) using npm Trusted Publishing.
 
-```bash
-npm version <patch|minor|major>   # bumps package.json and creates a vX.Y.Z tag
-git push origin master --follow-tags
-```
+1. Open a PR that bumps the version (`npm version <patch|minor|major> --no-git-tag-version`).
+2. Merge it into `master`.
 
-Pushing a `v*` tag runs the workflow, which checks that the tag matches `package.json`, runs a smoke test and runs `npm publish --provenance`.
+On every push to `master` the workflow checks whether a `vX.Y.Z` tag already exists for the version in `package.json`. If not, it runs the tests and a smoke test, creates the tag and runs `npm publish --provenance`. Pushes that don't change the version publish nothing.
